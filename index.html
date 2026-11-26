@@ -3,277 +3,487 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thực nghiệm kết quả chấm điểm</title>
+<title>Chấm phiếu trắc nghiệm từ ảnh điện thoại · Lê Quang Lộc</title>
+<meta name="description" content="Minh họa luận văn thạc sĩ: mô hình lai kết hợp xử lý ảnh và học sâu để chấm điểm tự động phiếu trả lời trắc nghiệm từ ảnh chụp điện thoại.">
 <style>
-  :root { --chu:#1c2430; --mo:#5b6573; --vien:#d9dee6; --nen:#f6f7f9; --xanh:#1f5fbf; --do:#b3362b; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; color:var(--chu); background:var(--nen); line-height:1.5; }
-  main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.5rem; margin: 0 0 4px; }
-  h2 { font-size: 1.1rem; margin: 0 0 12px; }
-  p.phu { color:var(--mo); margin: 0 0 16px; }
-  section { background:#fff; border:1px solid var(--vien); border-radius:10px; padding:16px; margin-top:16px; }
-  .canhbao { background:#fff4d6; border:1px solid #e0b448; border-radius:8px; padding:10px 14px; margin-top:12px; }
-  .dieukhien { display:flex; flex-wrap:wrap; gap:16px; align-items:end; }
-  label { display:flex; flex-direction:column; gap:4px; font-size:.9rem; color:var(--mo); }
-  select, input { font: inherit; }
-  .chiso { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
-  .o { border:1px solid var(--vien); border-radius:8px; padding:10px 12px; }
-  .o b { display:block; font-size:1.5rem; }
-  .o span { color:var(--mo); font-size:.85rem; }
-  .hinh { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px; }
-  svg { width:100%; height:auto; }
-  svg text { font-size:12px; fill:var(--mo); }
-  .cuon { max-height: 420px; overflow:auto; }
-  table { width:100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding:6px 8px; border-bottom:1px solid var(--vien); text-align:right; }
-  th:first-child, td:first-child { text-align:left; }
-  th { position: sticky; top:0; background:#fff; }
-  tr.lech td { background:#fdecea; }
+:root{
+  --ink:#16202c; --muted:#5a6474; --line:#d8e0ea; --bg:#f4f7fb; --card:#ffffff;
+  --blue:#1f5ca9; --blue-2:#2f74cc; --cyan:#00a3e0; --soft:#eaf3fb; --grey-bar:#a9b6c8;
+  --warn-bg:#fff6dc; --warn-line:#e7bf56; --red:#b3362b;
+  --radius:14px; --shadow:0 1px 2px rgba(16,32,60,.06),0 6px 24px rgba(16,32,60,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ink:#e7edf5; --muted:#a4b0c0; --line:#2b3646; --bg:#0f1520; --card:#161e2b;
+    --blue:#6ea8f0; --blue-2:#8bbcf5; --cyan:#4cc6f0; --soft:#1b2738; --grey-bar:#5d6b80;
+    --warn-bg:#2d2614; --warn-line:#8a6d22; --red:#ef7d72; --shadow:none; }
+  img.paper{ background:#fff; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16px}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(135deg,#123f7a 0%,#1f5ca9 55%,#1b7fc4 100%);color:#fff;padding:40px 0 34px}
+.kicker{font-size:.85rem;letter-spacing:.04em;text-transform:uppercase;opacity:.85;margin:0 0 10px}
+.hero h1{font-size:clamp(1.6rem,3.6vw,2.4rem);line-height:1.2;margin:0 0 10px;max-width:820px}
+.hero .official{opacity:.9;margin:0 0 16px;max-width:820px;font-size:.98rem}
+.hero .who{font-size:.92rem;opacity:.9;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+.kpi{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:1.65rem;line-height:1.15}
+.kpi span{font-size:.85rem;opacity:.9}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{flex:0 0 auto;padding:12px 12px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;border-bottom:3px solid transparent}
+nav.tabs a:hover{color:var(--blue);border-color:var(--cyan)}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:10px 14px;margin:18px 0 0;font-size:.92rem}
+section.block{padding:40px 0 8px}
+section.block>.wrap>h2{font-size:1.5rem;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 20px;max-width:780px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.src{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+h3{font-size:1.08rem;margin:0 0 8px;color:var(--blue)}
+.big{font-size:2.6rem;font-weight:800;line-height:1.05;color:var(--blue);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+img{max-width:100%;height:auto;display:block}
+img.paper{border-radius:8px;border:1px solid var(--line)}
+/* slider */
+.eps{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.formula{font-size:1.35rem;font-weight:700;color:var(--blue);margin:6px 0 12px}
+.meter{height:14px;background:var(--soft);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));width:78%}
+/* stepper */
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.steps button{flex:1 1 150px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;font:inherit}
+.steps button small{display:block;color:var(--muted);font-size:.78rem}
+.steps button b{font-size:.98rem}
+.steps button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.steps button[aria-selected=true] small{color:#dce9fb}
+.step-panel{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;align-items:start}
+.step-panel ul{margin:0;padding-left:20px}
+.step-panel li{margin:0 0 6px}
+.figbox{background:var(--soft);border-radius:12px;padding:12px;display:flex;justify-content:center}
+.figbox img{max-height:420px;width:auto}
+details{margin-top:12px}
+details summary{cursor:pointer;color:var(--blue);font-weight:600}
+/* gallery */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:1.4rem;color:var(--blue)}
+.stat span{font-size:.82rem;color:var(--muted)}
+.gal{display:grid;grid-template-columns:repeat(10,1fr);gap:8px}
+.gal button{border:2px solid transparent;background:var(--card);border-radius:10px;padding:4px;cursor:pointer;position:relative}
+.gal button img{border-radius:6px;aspect-ratio:3/4;object-fit:cover;width:100%;background:#fff}
+.gal button span{display:block;font-size:.7rem;color:var(--muted);line-height:1.25;margin-top:3px}
+.gal button[aria-pressed=true]{border-color:var(--blue)}
+.gal button .only{position:absolute;top:6px;left:6px;background:#b3362b;color:#fff;font-size:.6rem;border-radius:4px;padding:1px 4px}
+.cond{display:grid;grid-template-columns:240px 1fr;gap:20px;margin-top:14px;align-items:start}
+.cond img{border-radius:8px;border:1px solid var(--line);background:#fff;width:100%}
+.hbar{display:grid;grid-template-columns:120px 1fr 60px;gap:8px;align-items:center;margin:8px 0;font-size:.92rem}
+.hbar .track{background:var(--soft);border-radius:6px;height:20px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:6px}
+.hbar .val{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+/* results */
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.res{border-radius:var(--radius);padding:18px;border:1px solid var(--line);background:var(--card)}
+.res.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.res.main .big,.res.main h3{color:#fff}
+.res .ci{font-size:.85rem;color:var(--muted)}
+.res.main .ci{color:#d8e6fb}
+.bar{height:10px;border-radius:999px;background:var(--soft);margin:12px 0 8px;overflow:hidden}
+.res.main .bar{background:rgba(255,255,255,.25)}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.res.main .bar i{background:#fff}
+.p1{margin-top:16px;border-left:5px solid var(--cyan)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--soft);color:var(--ink)}
+tr.hl td{font-weight:700}
+.tablewrap{overflow-x:auto}
+.chart{overflow-x:auto}
+.chart svg{width:100%;min-width:680px;height:auto;display:block}
+.chart text{font-size:12px;fill:var(--muted)}
+.legend{display:flex;gap:16px;font-size:.85rem;color:var(--muted);margin:4px 0 8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.c1nums{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.c1nums div{background:var(--blue);color:#fff;border-radius:12px;padding:12px 14px}
+.c1nums b{display:block;font-size:2rem;line-height:1.1}
+.c1nums span{font-size:.82rem;opacity:.9}
+.limits{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.limits .card b{display:block;font-size:1.8rem;color:var(--blue);line-height:1.15;margin:4px 0}
+.callout{background:var(--blue);color:#fff;border-radius:12px;padding:14px 18px;margin-top:16px}
+footer{margin-top:48px;padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.step-panel,.eps,.res3,.grid3{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .gal{grid-template-columns:repeat(5,1fr)}
+  .limits{grid-template-columns:repeat(2,1fr)}
+  .cond{grid-template-columns:150px 1fr}
+}
+@media (max-width:520px){
+  .limits{grid-template-columns:1fr}
+  .cond{grid-template-columns:1fr}
+  .cond img{max-width:220px}
+  .hbar{grid-template-columns:92px 1fr 54px}
+  .c1nums{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .gal button span{font-size:.62rem}
+}
 </style>
 </head>
 <body>
-<main>
-  <h1>Thực nghiệm kết quả chấm điểm</h1>
-  <p class="phu">So sánh điểm của giảng viên (giáo viên) với điểm do hệ thống chấm.</p>
-  <div id="thongbao" class="canhbao" hidden></div>
 
-  <section>
-    <div class="dieukhien">
-      <label>Thử với tệp CSV khác (chỉ đọc trong trình duyệt, không tải lên máy chủ)
-        <input type="file" id="tep" accept=".csv,text/csv">
-      </label>
-      <label>Ngưỡng lệch chấp nhận
-        <select id="nguong">
-          <option value="0.25">0,25 điểm</option>
-          <option value="0.5" selected>0,5 điểm</option>
-          <option value="1">1,0 điểm</option>
-        </select>
-      </label>
-      <label>Bước làm tròn khi tính QWK
-        <select id="buoc">
-          <option value="0.25" selected>0,25</option>
-          <option value="0.5">0,5</option>
-          <option value="1">1</option>
-        </select>
-      </label>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Luận văn thạc sĩ · Ngành Công nghệ thông tin · Đại học Cần Thơ</p>
+    <h1>Chấm điểm phiếu trắc nghiệm từ ảnh chụp điện thoại</h1>
+    <p class="official">Đề tài: <i>Xây dựng mô hình lai kết hợp xử lý ảnh và học sâu để chấm điểm tự động phiếu trả lời trắc nghiệm từ ảnh chụp di động</i></p>
+    <p class="who">Học viên: Lê Quang Lộc (M5124039) · Người hướng dẫn: PGS.TS. Đỗ Thanh Nghị · Trường Công nghệ Thông tin và Truyền thông</p>
+    <div class="kpis">
+      <div class="kpi"><b>91,2%</b><span>ảnh chấm đúng hoàn toàn (H-CNN, tập kiểm thử)</span></div>
+      <div class="kpi"><b>+6,8 điểm</b><span>so với ngưỡng thích nghi, KTC 95% [2,0; 12,3]</span></div>
+      <div class="kpi"><b>801 ảnh</b><span>95 phiếu, 10 điều kiện chụp, 2 điện thoại</span></div>
+      <div class="kpi"><b>~2,4 giây</b><span>mỗi ảnh trên máy tính để bàn, chạy CPU</span></div>
     </div>
-  </section>
-
-  <div id="ketqua" hidden>
-    <section>
-      <h2>Chỉ số đánh giá</h2>
-      <div class="chiso" id="chiso"></div>
-    </section>
-    <section>
-      <h2>Biểu đồ</h2>
-      <div class="hinh">
-        <figure style="margin:0"><svg id="phantan" viewBox="0 0 400 360" role="img" aria-label="Biểu đồ phân tán điểm"></svg>
-          <figcaption>Đường chéo: hai điểm bằng nhau. Chấm đỏ: lệch quá ngưỡng.</figcaption></figure>
-        <figure style="margin:0"><svg id="tanso" viewBox="0 0 400 360" role="img" aria-label="Phân bố độ lệch"></svg>
-          <figcaption>Số bài theo độ lệch (hệ thống − giảng viên), gộp theo mức 0,25 điểm.</figcaption></figure>
-      </div>
-    </section>
-    <section>
-      <h2>Chi tiết từng bài (lệch nhiều xếp trước)</h2>
-      <div class="cuon">
-        <table>
-          <thead><tr><th>Mã bài</th><th>Giảng viên</th><th>Hệ thống</th><th>Độ lệch</th></tr></thead>
-          <tbody id="bang"></tbody>
-        </table>
-      </div>
-    </section>
   </div>
+</header>
+
+<nav class="tabs" aria-label="Mục lục">
+  <div class="wrap">
+    <a href="#bai-toan">Bài toán</a>
+    <a href="#quy-trinh">Quy trình</a>
+    <a href="#du-lieu">Dữ liệu</a>
+    <a href="#ket-qua">Kết quả</a>
+    <a href="#nan-thang">Nắn thẳng</a>
+    <a href="#gioi-han">Giới hạn</a>
+    <a href="#ma-nguon">Mã nguồn</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+  <p class="note">Đây là trang minh họa. Mọi số liệu trích từ luận văn, đo trên tập kiểm thử 24 phiếu, 288 ảnh, chạy đúng một lần sau khi đóng băng. Mã nguồn, mô hình và bộ dữ liệu sẽ được công bố sau khi luận văn được bảo vệ.</p>
+</div>
+
+<!-- 1. Bài toán -->
+<section class="block" id="bai-toan">
+  <div class="wrap">
+    <h2>Chỉ một ô sai là cả phiếu sai</h2>
+    <p class="lead">Mỗi phiếu A4 có 250 ô: 160 ô đáp án (40 câu × 4 lựa chọn), 60 ô số báo danh và 30 ô mã đề. Một ảnh chỉ được tính đúng khi mọi câu, số báo danh và mã đề đều đúng, nên sai số rất nhỏ ở cấp ô cũng làm giảm mạnh tỉ lệ phiếu đúng.</p>
+    <div class="card eps">
+      <div>
+        <label for="eps"><b>Tỉ lệ sai ở cấp ô ε = <span id="epsv">0,10</span>%</b></label>
+        <input id="eps" type="range" min="0" max="50" value="10" step="1" aria-describedby="epsnote">
+        <p class="formula">P ≈ (1 − ε)<sup>250</sup></p>
+        <p class="muted" id="epsnote" style="margin:0;font-size:.88rem">Giả thiết lỗi ở các ô độc lập với nhau, chỉ để minh họa (luận văn, mục 3.7.1). Thực tế lỗi dồn vào ô tô nhạt và ảnh khó.</p>
+      </div>
+      <div>
+        <div class="big" id="pv">77,9%</div>
+        <p class="muted" style="margin:2px 0 10px">số ảnh đúng hoàn toàn</p>
+        <div class="meter"><i id="pm"></i></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Quy trình -->
+<section class="block" id="quy-trinh">
+  <div class="wrap">
+    <h2>Quy trình: nắn thẳng rồi phân loại từng ô</h2>
+    <p class="lead">Vị trí 250 ô trên phiếu mẫu đã biết trước. Vì vậy xử lý ảnh lo phần hình học, đưa ảnh về đúng khung phiếu mẫu; học sâu chỉ cần quyết định từng ô đã tô hay chưa. Chọn từng bước để xem.</p>
+    <div class="steps" role="tablist" id="steps"></div>
+    <div class="card"><div class="step-panel" id="panel"></div></div>
+  </div>
+</section>
+
+<!-- 3. Dữ liệu -->
+<section class="block" id="du-lieu">
+  <div class="wrap">
+    <h2>Bộ dữ liệu và mười điều kiện chụp</h2>
+    <p class="lead">Phiếu do 10 người tô bằng bút chì theo kịch bản, chụp bằng hai điện thoại (Samsung S25, Tecno Camon 30S). Dữ liệu chia theo phiếu để ảnh của cùng một phiếu không nằm ở hai tập. Chọn một điều kiện để xem ảnh và kết quả trên tập kiểm thử.</p>
+    <div class="stats">
+      <div class="stat"><b>95</b><span>phiếu</span></div>
+      <div class="stat"><b>801</b><span>ảnh</span></div>
+      <div class="stat"><b>23.750</b><span>nhãn cấp ô</span></div>
+      <div class="stat"><b>55 / 16 / 24</b><span>phiếu huấn luyện / kiểm định / kiểm thử</span></div>
+      <div class="stat"><b>κ = 0,991</b><span>đồng thuận hai người gán nhãn</span></div>
+    </div>
+    <div class="gal" id="gal"></div>
+    <div class="card cond" id="cond"></div>
+    <p class="src">Nguồn: luận văn, mục 3.2–3.3, Hình 3.3 và Bảng 4.12. Ảnh đúng: tỉ lệ ảnh mà mọi câu, SBD, mã đề xác định đều đúng; H-CNN là trung bình ba lần huấn luyện. Mỗi điều kiện chỉ có 24–36 ảnh nên số liệu từng điều kiện chỉ để mô tả.</p>
+  </div>
+</section>
+
+<!-- 4. Kết quả -->
+<section class="block" id="ket-qua">
+  <div class="wrap">
+    <h2>Kết quả trên tập kiểm thử</h2>
+    <p class="lead">Ba bộ phân loại dùng cùng ô cắt, cùng nhãn và cùng quy tắc chấm, nên khác biệt chỉ đến từ bước phân loại ô. Tham số của cả ba chỉ được chọn trên tập kiểm định.</p>
+    <div class="res3">
+      <div class="res"><h3>A1 · ngưỡng Otsu</h3><div class="big">10,4%</div><div class="bar"><i style="width:10.4%"></i></div><div class="ci">KTC 95%: 5,7 đến 15,5</div></div>
+      <div class="res"><h3>A2 · ngưỡng thích nghi</h3><div class="big">84,4%</div><div class="bar"><i style="width:84.4%"></i></div><div class="ci">KTC 95%: 78,4 đến 89,7</div></div>
+      <div class="res main"><h3>H-CNN · đề xuất</h3><div class="big">91,2%</div><div class="bar"><i style="width:91.2%"></i></div><div class="ci">trung bình ba lần huấn luyện, ± 0,7</div></div>
+    </div>
+    <div class="card p1">
+      <b>So sánh chính, định trước: H-CNN − A2 = +6,8 điểm phần trăm, KTC 95% [+2,0; +12,3].</b>
+      <p style="margin:6px 0 0" class="muted">Khoảng tin cậy tính bằng bootstrap theo phiếu (10.000 lần, gộp ba lần huấn luyện) vì các ảnh của cùng một phiếu không độc lập. Ở ô tô nhạt, độ nhạy của H-CNN cao hơn A2 3,9 điểm [+0,3; +6,6].</p>
+    </div>
+    <details class="card" style="margin-top:16px">
+      <summary>Xem đủ các cấp chấm (ô, câu, cột, SBD, mã đề, ảnh)</summary>
+      <div class="tablewrap" style="margin-top:12px">
+      <table>
+        <thead><tr><th>Chỉ số</th><th>A1 (Otsu)</th><th>A2</th><th>H-CNN</th></tr></thead>
+        <tbody>
+          <tr><td>F1 cấp ô</td><td>0,8511</td><td>0,9954</td><td>0,9977 ± 0,0000</td></tr>
+          <tr><td>Đúng câu (%)</td><td>86,39</td><td>99,11</td><td>99,65 ± 0,03</td></tr>
+          <tr><td>Đúng cột chữ số (%)</td><td>63,66</td><td>99,42</td><td>99,59 ± 0,04</td></tr>
+          <tr><td>Đúng số báo danh (%)</td><td>46,18</td><td>98,96</td><td>99,07 ± 0,53</td></tr>
+          <tr><td>Đúng mã đề (%)</td><td>35,42</td><td>97,92</td><td>98,61 ± 0,35</td></tr>
+          <tr class="hl"><td>Ảnh đúng (%), chỉ số chính</td><td>10,4</td><td>84,4</td><td>91,2 ± 0,7</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="src">Ở cấp câu hai phương pháp đều trên 99%; khác biệt rõ ở cấp ảnh, nên luận văn dùng tỉ lệ ảnh đúng làm chỉ số chính.</p>
+    </details>
+
+    <div class="card" style="margin-top:16px">
+      <h3>Ưu thế của H-CNN nằm ở điều kiện khó</h3>
+      <div class="legend"><span><i style="background:var(--grey-bar)"></i>A2</span><span><i style="background:var(--blue)"></i>H-CNN (trung bình ba lần huấn luyện)</span><span>* chỉ có ở tập kiểm thử</span></div>
+      <div class="chart" id="condchart"></div>
+      <p class="src">Nguồn: luận văn, Bảng 4.12. Tỉ lệ ảnh đúng (%) theo điều kiện chụp, mỗi điều kiện 24–36 ảnh.</p>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div class="card">
+        <h3>Thời gian xử lý mỗi ảnh</h3>
+        <div id="timebars"></div>
+        <p style="margin:10px 0 0">Tổng khoảng <b>2,4 giây mỗi ảnh</b>, tức khoảng <b>25 ảnh mỗi phút</b>, một tiến trình trên Intel Core i3-12100, không có card đồ họa rời. Chưa đo trên điện thoại.</p>
+        <p class="src">Nguồn: luận văn, Bảng 4.15 và mục 4.10.5.</p>
+      </div>
+      <div class="card">
+        <h3>Bản minh họa trên điện thoại</h3>
+        <div class="grid2" style="gap:12px;align-items:start">
+          <img src="img/b5_dien_thoai.webp" alt="Màn hình điện thoại hiển thị kết quả chấm của A1, A2 và H-CNN cho phiếu demo" loading="lazy" class="paper">
+          <div style="font-size:.92rem">
+            <p style="margin:0 0 8px">Điện thoại chụp phiếu demo và gửi qua Wi-Fi; máy tính chấm bằng đúng mã đã đóng băng rồi trả kết quả về điện thoại.</p>
+            <p style="margin:0 0 8px">Ảnh rõ: A2 và H-CNN đúng 36/40 câu, 9,00 điểm, khớp đáp án dự kiến. Ảnh giấy nhăn: hệ thống báo DEGRADED và nhắc xem lại.</p>
+            <p class="muted" style="margin:0">Phiếu demo không thuộc bộ dữ liệu. Bản minh họa chạy cục bộ, chưa phải ứng dụng hoàn chỉnh.</p>
+          </div>
+        </div>
+        <p class="src">Nguồn: luận văn, Phụ lục 4, Hình PL4.2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Nắn thẳng -->
+<section class="block" id="nan-thang">
+  <div class="wrap">
+    <h2>Nắn thẳng đề xuất bền hơn cách dùng bốn dấu định vị</h2>
+    <p class="lead">Đối chứng C1 là cách nắn thẳng cổ điển: phát hiện biên Canny, tìm bốn dấu vuông ở góc phiếu, biến đổi phối cảnh bốn điểm. Giữ nguyên bộ phân loại và chỉ thay khâu nắn thẳng:</p>
+    <div class="grid2">
+      <div>
+        <div class="c1nums">
+          <div><b>+17,4</b><span>điểm phần trăm ảnh đúng khi dùng A2, KTC [+11,2; +24,7]</span></div>
+          <div><b>+13,5</b><span>điểm phần trăm ảnh đúng khi dùng H-CNN, KTC [+10,8; +16,3]</span></div>
+        </div>
+        <ul style="margin:0;padding-left:20px">
+          <li>C1 dò đủ bốn dấu ở 286/288 ảnh nhưng chỉ 77/288 ảnh đạt trạng thái OK.</li>
+          <li>Khi nhận nhầm dấu (hình bên: hai dấu nhỏ ở khung số báo danh), C1 không tự biết.</li>
+          <li>C1 nhanh hơn: 0,15 so với 2,27 giây mỗi ảnh.</li>
+          <li>Thêm các bước tinh chỉnh vào C1 (thăm dò sau kiểm thử): khoảng cách với H-CNN vẫn còn +9,7 điểm.</li>
+        </ul>
+      </div>
+      <figure class="card" style="margin:0">
+        <img src="img/c1_nham_dau.webp" alt="Ba ảnh: dấu C1 dò được, kết quả nắn thẳng C1 bị sai, và kết quả nắn thẳng đề xuất">
+        <figcaption class="src">Một ảnh của tập kiểm định: (a) dấu C1 dò được, (b) C1 nắn sai, chỉ khớp 16/250 vòng, (c) nắn thẳng đề xuất khớp 246/250 vòng. Luận văn, Hình 3.10, Bảng 4.16.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Giới hạn -->
+<section class="block" id="gioi-han">
+  <div class="wrap">
+    <h2>Đọc kết quả đúng mức</h2>
+    <p class="lead">Kết quả đúng trong phạm vi dữ liệu của luận văn. Bốn điểm cần đọc kèm con số 91,2%:</p>
+    <div class="limits">
+      <div class="card"><h3>Giấy nhăn</h3><b>30,6%</b><span class="muted">ảnh đúng với H-CNN (A2: 20,8%). Một phép phối cảnh toàn cục không mô tả được giấy cong.</span></div>
+      <div class="card"><h3>Điều kiện thường</h3><b>+3,6</b><span class="muted">điểm, KTC [0,0; +7,8] khi bỏ ngược sáng, giấy nhăn và máy thứ hai: chưa đủ bằng chứng về khác biệt.</span></div>
+      <div class="card"><h3>12 phiếu mới</h3><b>+11,6</b><span class="muted">điểm, KTC [−0,9; +24,1] trên tập xác nhận thu sau khi đóng băng: cùng chiều nhưng chứa 0.</span></div>
+      <div class="card"><h3>Ô "không rõ"</h3><b>72,1–77,5%</b><span class="muted">ảnh đúng nếu ép 16 ô không rõ về một nhãn; kịch bản cận dưới 68,8%.</span></div>
+    </div>
+    <p style="margin:16px 0 0">Ngoài ra: tập kiểm thử chỉ có 24 phiếu nên khoảng tin cậy rộng; khâu nắn thẳng được phát triển khi đã xem ảnh kiểm thử (không dùng nhãn); dữ liệu chỉ có một mẫu phiếu, phiếu tô theo kịch bản, chủ yếu một điện thoại.</p>
+    <div class="callout"><b>Kết luận thận trọng:</b> hệ thống có tiềm năng chấm bán tự động; ảnh có trạng thái DEGRADED và ảnh nghi sai cần người xem lại.</div>
+    <p class="src">Nguồn: luận văn, mục 3.8.3, 4.10.3, 4.10.4, 4.10.9, 4.10.10, 5.1.3 và 5.3.</p>
+  </div>
+</section>
+
+<!-- 7. Mã nguồn -->
+<section class="block" id="ma-nguon">
+  <div class="wrap">
+    <h2>Dữ liệu, mã nguồn và mô hình</h2>
+    <div class="card">
+      <p style="margin:0 0 8px">Bộ dữ liệu (801 ảnh gốc kèm nhãn cấp ô, ảnh và nhãn của tập xác nhận), mã nguồn đã đóng băng và trọng số các mô hình <b>sẽ được công bố sau khi luận văn được bảo vệ</b>, theo Phụ lục 1 của luận văn.</p>
+      <p class="muted" style="margin:0">Gói đóng băng ngày 30/10/2026 gồm 43 tệp, mỗi tệp có mã băm SHA256, nên kết quả trên trang này có thể đối chiếu lại khi gói được công bố.</p>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <p style="margin:0 0 4px"><b>Lê Quang Lộc</b> · Học viên cao học ngành Công nghệ thông tin, Trường Công nghệ Thông tin và Truyền thông, Đại học Cần Thơ.</p>
+    <p style="margin:0">Trang minh họa luận văn thạc sĩ, năm 2026. Số liệu và hình ảnh trích từ luận văn.</p>
+  </div>
+</footer>
 
 <script>
 "use strict";
+const fmt = (x, d = 1) => x.toFixed(d).replace(".", ",");
 
-// ---------- Đọc CSV ----------
-function tachDong(dong, dau) {
-  const o = []; let s = "", trongNgoac = false;
-  for (let i = 0; i < dong.length; i++) {
-    const c = dong[i];
-    if (c === '"') {
-      if (trongNgoac && dong[i + 1] === '"') { s += '"'; i++; }
-      else trongNgoac = !trongNgoac;
-    } else if (c === dau && !trongNgoac) { o.push(s); s = ""; }
-    else s += c;
+// ---------- 1. Thanh trượt ε ----------
+(function () {
+  const r = document.getElementById("eps"), ev = document.getElementById("epsv"),
+        pv = document.getElementById("pv"), pm = document.getElementById("pm");
+  function upd() {
+    const eps = Number(r.value) / 10000;        // 0 → 0,5%
+    const p = Math.pow(1 - eps, 250) * 100;
+    ev.textContent = fmt(eps * 100, 2);
+    pv.textContent = fmt(p, 1) + "%";
+    pm.style.width = p + "%";
   }
-  o.push(s);
-  return o.map(x => x.trim());
-}
+  r.addEventListener("input", upd); upd();
+})();
 
-function docSo(chuoi) {
-  const t = (chuoi || "").replace(",", ".");
-  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
-}
-
-function docCSV(vanBan) {
-  const dongs = vanBan.replace(/^﻿/, "").split(/\r?\n/);
-  const dau = dongs[0].includes(";") ? ";" : dongs[0].includes("\t") ? "\t" : ",";
-  const cot = tachDong(dongs[0], dau).map(x => x.toLowerCase());
-  const iMa = cot.indexOf("ma_bai"), iGv = cot.indexOf("diem_gv"), iHt = cot.indexOf("diem_ht");
-  if (iMa < 0 || iGv < 0 || iHt < 0) throw new Error("Tệp CSV cần dòng tiêu đề có 3 cột: ma_bai, diem_gv, diem_ht.");
-  const du = [], loi = [];
-  for (let i = 1; i < dongs.length; i++) {
-    if (!dongs[i].trim()) continue;
-    const o = tachDong(dongs[i], dau);
-    const gv = docSo(o[iGv]), ht = docSo(o[iHt]);
-    if (Number.isNaN(gv) || Number.isNaN(ht)) loi.push(i + 1);
-    else du.push({ ma: o[iMa], gv, ht });
+// ---------- 2. Các bước ----------
+const STEPS = [
+  { t: "Ảnh chụp", s: "Bước 1", img: "img/b1_anh_goc.webp", alt: "Ảnh phiếu chụp chếch từ trên bằng điện thoại",
+    h: "Ảnh gốc từ điện thoại",
+    li: ["Ảnh được xoay theo EXIF, chuyển sang ảnh xám, thu về cạnh dài 2.400 điểm ảnh.",
+         "Phiếu có thể nghiêng, chụp xa, chếch, bóng đổ, thiếu sáng, ngược sáng, mờ hoặc nhăn."] },
+  { t: "Nắn thẳng", s: "Bước 2", img: "img/nan_thang_3_buoc.webp", alt: "Ảnh gốc, ảnh sau SIFT và RANSAC, ảnh sau tinh chỉnh vòng tròn", wide: true,
+    h: "Đưa ảnh về khung phiếu mẫu A4",
+    li: ["Đặc trưng SIFT trên ảnh đã cân bằng tương phản (CLAHE), ghép với phiếu mẫu; RANSAC loại các cặp ghép sai.",
+         "Thử lần lượt năm chế độ (ảnh đầy đủ, hạ độ phân giải, vùng giấy, hai vùng trung tâm), dừng sớm khi khớp từ 230/250 vòng.",
+         "Tinh chỉnh ba vòng bằng ghép mẫu các vòng tròn in sẵn: ở ảnh này số vòng khớp tăng từ 172 lên 242 trên 250.",
+         "Báo trạng thái: OK (≥ 200 vòng), DEGRADED (100–199), FAILED (< 100). Trên tập kiểm thử, H-CNN đúng 96,0% ảnh OK nhưng chỉ 33,3% ảnh DEGRADED."],
+    src: "Luận văn, mục 3.5.1, Hình 3.8, Bảng 4.13." },
+  { t: "Cắt ô", s: "Bước 3", img: "img/b3_o_cat.webp", alt: "Bốn ô cắt 64×64: trống, trống có bóng đổ, đã tô đậm, đã tô nhạt",
+    h: "Cắt 250 ô 64×64 điểm ảnh",
+    li: ["Mỗi ô cắt tại tọa độ trên phiếu mẫu cộng độ lệch riêng, đo bằng ghép mẫu vòng tròn trong cửa sổ ±26 điểm ảnh.",
+         "Tâm vòng tròn được dò lại lần cuối trước khi cắt, để ô không bị lệch tâm.",
+         "Hình: ô trống, ô trống có bóng đổ, ô tô đậm và ô tô nhạt."],
+    src: "Luận văn, mục 3.5.2, Hình 3.11." },
+  { t: "Phân loại ô", s: "Bước 4", img: "img/b4_hcnn.webp", alt: "Sơ đồ kiến trúc H-CNN gồm bốn khối tích chập", wide: true,
+    h: "H-CNN: mạng tích chập nhỏ, 60.529 tham số",
+    li: ["Đầu vào là độ đậm: 1 − (ô / trung vị nền giấy quanh vòng tròn), cắt về [0, 1], để ô trống ở vùng tối hay vùng sáng đều gần 0.",
+         "Bốn khối tích chập 3×3 (16, 32, 64, 64 kênh), gộp trung bình và cực đại toàn cục, ra một xác suất “đã tô”.",
+         "Huấn luyện 12 epoch, ba lần với ba hạt giống ngẫu nhiên, mỗi lần khoảng 3,3 phút trên GPU T4 (Google Colab); epoch và ngưỡng chỉ chọn trên tập kiểm định.",
+         "Phân loại 250 ô mất khoảng 0,15 giây trên CPU."],
+    more: '<details><summary>Đường cong huấn luyện</summary><img src="img/huan_luyen.webp" alt="Mất mát huấn luyện, F1 trên tập kiểm định và ngưỡng theo epoch của ba lần huấn luyện" loading="lazy" style="margin-top:10px"><p class="src">Luận văn, Hình PL5.1. Vòng tròn đen là epoch được chọn.</p></details>',
+    src: "Luận văn, mục 3.6.3, Bảng 3.6, Hình 3.12." },
+  { t: "Chấm điểm", s: "Bước 5", img: "img/b5_dien_thoai.webp", alt: "Bảng kết quả chấm trên màn hình điện thoại",
+    h: "Ghép thành đáp án và chấm điểm",
+    li: ["Mỗi câu lấy từ 4 ô A–D; mỗi chữ số của số báo danh hoặc mã đề lấy từ một cột 10 ô.",
+         "Câu hoặc cột có ô “không rõ” không được xét, và luôn được báo cáo kèm.",
+         "Đối chiếu với đáp án để ra điểm; ảnh DEGRADED được cảnh báo để người chấm xem lại."],
+    src: "Luận văn, mục 3.7.1 và Phụ lục 4." }
+];
+(function () {
+  const bar = document.getElementById("steps"), panel = document.getElementById("panel");
+  function show(i) {
+    [...bar.children].forEach((b, k) => b.setAttribute("aria-selected", k === i));
+    const s = STEPS[i];
+    panel.style.gridTemplateColumns = s.wide ? "" : "";
+    panel.innerHTML =
+      `<div class="figbox"><img src="${s.img}" alt="${s.alt}" class="paper"${s.wide ? ' style="max-height:none;width:100%"' : ""}></div>
+       <div><h3>${s.h}</h3><ul>${s.li.map(x => `<li>${x}</li>`).join("")}</ul>${s.more || ""}
+       ${s.src ? `<p class="src">Nguồn: ${s.src}</p>` : ""}</div>`;
   }
-  if (!du.length) throw new Error("Không đọc được dòng dữ liệu hợp lệ nào.");
-  return { du, loi };
-}
+  STEPS.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "tab");
+    b.innerHTML = `<small>${s.s}</small><b>${s.t}</b>`;
+    b.addEventListener("click", () => show(i));
+    bar.appendChild(b);
+  });
+  show(0);
+})();
 
-// ---------- Tính chỉ số ----------
-const tb = a => a.reduce((s, x) => s + x, 0) / a.length;
-
-function tinhChiSo(du, nguong, buoc) {
-  const lech = du.map(d => d.ht - d.gv);
-  const gv = du.map(d => d.gv), ht = du.map(d => d.ht);
-  const mg = tb(gv), mh = tb(ht);
-  const hiep = tb(du.map(d => (d.gv - mg) * (d.ht - mh)));
-  const vg = tb(gv.map(x => (x - mg) ** 2)), vh = tb(ht.map(x => (x - mh) ** 2));
-  const r = vg > 0 && vh > 0 ? hiep / Math.sqrt(vg * vh) : null;
-
-  // Quadratic Weighted Kappa trên điểm đã làm tròn theo bước
-  const a = gv.map(x => Math.round(x / buoc)), b = ht.map(x => Math.round(x / buoc));
-  const ma = tb(a), mb = tb(b);
-  const mau = tb(a.map(x => (x - ma) ** 2)) + tb(b.map(x => (x - mb) ** 2)) + (ma - mb) ** 2;
-  const qwk = mau > 0 ? 1 - tb(a.map((x, i) => (x - b[i]) ** 2)) / mau : null;
-
-  return {
-    n: du.length,
-    mae: tb(lech.map(Math.abs)),
-    rmse: Math.sqrt(tb(lech.map(x => x * x))),
-    thienLech: tb(lech),
-    r, qwk,
-    trongNguong: lech.filter(x => Math.abs(x) <= nguong + 1e-9).length / du.length
-  };
-}
-
-// ---------- Hiển thị ----------
-const so = (x, k = 3) => x === null ? "—" : x.toFixed(k).replace(".", ",");
-const $ = id => document.getElementById(id);
-
-function svg(cha, ten, thuocTinh, chu) {
-  const e = document.createElementNS("http://www.w3.org/2000/svg", ten);
-  for (const k in thuocTinh) e.setAttribute(k, thuocTinh[k]);
-  if (chu !== undefined) e.textContent = chu;
-  cha.appendChild(e);
-  return e;
-}
-
-function vePhanTan(du, nguong) {
-  const g = $("phantan"); g.replaceChildren();
-  const tatCa = du.flatMap(d => [d.gv, d.ht]);
-  const lo = Math.min(0, Math.floor(Math.min(...tatCa))), hi = Math.max(10, Math.ceil(Math.max(...tatCa)));
-  const X = v => 45 + (v - lo) / (hi - lo) * 340, Y = v => 310 - (v - lo) / (hi - lo) * 295;
-  const buocTruc = Math.max(1, Math.ceil((hi - lo) / 10));
-  for (let v = lo; v <= hi; v += buocTruc) {
-    svg(g, "line", { x1: X(v), x2: X(v), y1: Y(lo), y2: Y(hi), stroke: "#eef0f3" });
-    svg(g, "line", { x1: X(lo), x2: X(hi), y1: Y(v), y2: Y(v), stroke: "#eef0f3" });
-    svg(g, "text", { x: X(v), y: 326, "text-anchor": "middle" }, v);
-    svg(g, "text", { x: 38, y: Y(v) + 4, "text-anchor": "end" }, v);
+// ---------- 3. Điều kiện chụp (Bảng 4.12, tập kiểm thử) ----------
+const COND = [
+  { k: "clear_01", n: "Rõ nét", img: 36, a1: 0.0, a2: 97.2, h: 99.1 },
+  { k: "far_02", n: "Chụp xa", img: 24, a1: 16.7, a2: 100.0, h: 98.6 },
+  { k: "skew_left_03", n: "Nghiêng trái", img: 24, a1: 0.0, a2: 100.0, h: 97.2 },
+  { k: "skew_right_04", n: "Nghiêng phải", img: 36, a1: 13.9, a2: 100.0, h: 98.1 },
+  { k: "top_oblique_05", n: "Chếch từ trên", img: 24, a1: 25.0, a2: 100.0, h: 98.6 },
+  { k: "shadow_06", n: "Bóng đổ", img: 36, a1: 0.0, a2: 75.0, h: 91.7 },
+  { k: "dark_07", n: "Thiếu sáng", img: 36, a1: 5.6, a2: 66.7, h: 98.1 },
+  { k: "blur_08", n: "Mờ", img: 24, a1: 4.2, a2: 100.0, h: 95.8 },
+  { k: "backlight_09", n: "Ngược sáng", img: 24, a1: 45.8, a2: 83.3, h: 93.1, only: true },
+  { k: "wrinkled_10", n: "Giấy nhăn", img: 24, a1: 4.2, a2: 20.8, h: 30.6, only: true }
+];
+(function () {
+  const gal = document.getElementById("gal"), box = document.getElementById("cond");
+  const hb = (lab, v, col) => `<div class="hbar"><span>${lab}</span><div class="track"><div class="fill" style="width:${v}%;background:${col}"></div></div><span class="val">${fmt(v)}%</span></div>`;
+  function show(i) {
+    [...gal.children].forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    const c = COND[i];
+    box.innerHTML = `<img src="img/dk_${c.k}.webp" alt="Phiếu chụp ở điều kiện ${c.n}">
+      <div><h3>${c.n}${c.only ? ' <span class="muted" style="font-weight:400;font-size:.85rem">· chỉ có ở tập kiểm thử, không có khi huấn luyện</span>' : ""}</h3>
+      <p class="muted" style="margin:0 0 8px">Tỉ lệ ảnh đúng trên ${c.img} ảnh kiểm thử của điều kiện này</p>
+      ${hb("A1 · Otsu", c.a1, "var(--grey-bar)")}${hb("A2 · thích nghi", c.a2, "var(--grey-bar)")}${hb("H-CNN", c.h, "var(--blue)")}</div>`;
   }
-  svg(g, "line", { x1: X(lo), y1: Y(lo), x2: X(hi), y2: Y(hi), stroke: "#8a94a3", "stroke-dasharray": "5 4" });
-  for (const d of du) {
-    const c = svg(g, "circle", { cx: X(d.gv), cy: Y(d.ht), r: 4.5, "fill-opacity": .7,
-      fill: Math.abs(d.ht - d.gv) > nguong + 1e-9 ? "#b3362b" : "#1f5fbf" });
-    svg(c, "title", {}, `${d.ma}: GV ${so(d.gv, 2)}; HT ${so(d.ht, 2)}`);
+  COND.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `${c.only ? '<span class="only">chỉ test</span>' : ""}<img src="img/dk_${c.k}.webp" alt="" loading="lazy"><span>${c.n}</span>`;
+    b.addEventListener("click", () => show(i));
+    gal.appendChild(b);
+  });
+  show(5);
+})();
+
+// ---------- 4a. Biểu đồ theo điều kiện ----------
+(function () {
+  const el = document.getElementById("condchart");
+  const W = 900, H = 330, L = 44, R = 10, T = 18, B = 62;
+  const n = COND.length, gw = (W - L - R) / n, bw = Math.min(28, gw * 0.34);
+  const y = v => T + (H - T - B) * (1 - v / 100);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tỉ lệ ảnh đúng của A2 và H-CNN theo mười điều kiện chụp">`;
+  s += `<rect x="${L + 8 * gw}" y="${T}" width="${2 * gw}" height="${H - T - B}" fill="var(--soft)"/>`;
+  for (let v = 0; v <= 100; v += 20) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`;
+    s += `<text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
-  svg(g, "text", { x: 215, y: 350, "text-anchor": "middle" }, "Điểm giảng viên");
-  svg(g, "text", { x: 12, y: 162, "text-anchor": "middle", transform: "rotate(-90 12 162)" }, "Điểm hệ thống");
-}
+  COND.forEach((c, i) => {
+    const cx = L + gw * i + gw / 2;
+    [[c.a2, "var(--grey-bar)", -1], [c.h, "var(--blue)", 1]].forEach(([v, col, side]) => {
+      const x = side < 0 ? cx - bw - 1 : cx + 1;
+      s += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="3" fill="${col}"><title>${c.n}: ${fmt(v)}%</title></rect>`;
+      s += `<text x="${x + bw / 2}" y="${y(v) - 5}" text-anchor="middle" style="font-size:10.5px">${fmt(v)}</text>`;
+    });
+    const words = (c.n + (c.only ? "*" : "")).split(" ");
+    words.forEach((w, k) => { s += `<text x="${cx}" y="${H - B + 18 + k * 14}" text-anchor="middle">${w}</text>`; });
+  });
+  s += `</svg>`;
+  el.innerHTML = s;
+})();
 
-function veTanSo(du, rong) {
-  const g = $("tanso"); g.replaceChildren();
-  const dem = new Map();
-  for (const d of du) {
-    const x = (d.ht - d.gv) / rong;
-    const k = Math.sign(x) * Math.round(Math.abs(x)); // làm tròn đối xứng quanh 0
-    dem.set(k + 0, (dem.get(k + 0) || 0) + 1);
-  }
-  const kMax = Math.max(2, ...[...dem.keys()].map(Math.abs));
-  const soCot = 2 * kMax + 1, w = 340 / soCot, cao = Math.max(...dem.values());
-  svg(g, "line", { x1: 45, x2: 385, y1: 310, y2: 310, stroke: "#8a94a3" });
-  const cachNhan = Math.ceil(soCot / 7);
-  for (let k = -kMax; k <= kMax; k++) {
-    const x = 45 + (k + kMax) * w, n = dem.get(k) || 0, h = n / cao * 275;
-    svg(g, "rect", { x: x + w * .1, y: 310 - h, width: w * .8, height: h, fill: "#1f5fbf", "fill-opacity": .8 });
-    if (n) svg(g, "text", { x: x + w / 2, y: 304 - h, "text-anchor": "middle" }, n);
-    if (k % cachNhan === 0) svg(g, "text", { x: x + w / 2, y: 326, "text-anchor": "middle" }, String(+(k * rong).toFixed(2)).replace(".", ","));
-  }
-  svg(g, "text", { x: 215, y: 350, "text-anchor": "middle" }, "Độ lệch (điểm)");
-}
-
-let duLieu = null, dongLoi = [];
-
-function hienThi() {
-  if (!duLieu) return;
-  const nguong = Number($("nguong").value), buoc = Number($("buoc").value);
-  const c = tinhChiSo(duLieu, nguong, buoc);
-
-  const ds = [
-    ["Số bài", c.n],
-    ["MAE (sai số tuyệt đối TB)", so(c.mae)],
-    ["RMSE", so(c.rmse)],
-    ["Độ chệch TB (HT − GV)", so(c.thienLech)],
-    ["Tương quan Pearson r", so(c.r)],
-    ["Quadratic Weighted Kappa", so(c.qwk)],
-    [`Tỷ lệ lệch ≤ ${String(nguong).replace(".", ",")} điểm`, so(c.trongNguong * 100, 1) + "%"]
-  ];
-  $("chiso").replaceChildren(...ds.map(([ten, gt]) => {
-    const o = document.createElement("div"); o.className = "o";
-    const b = document.createElement("b"); b.textContent = gt;
-    const s = document.createElement("span"); s.textContent = ten;
-    o.append(b, s); return o;
-  }));
-
-  $("bang").replaceChildren(...[...duLieu]
-    .sort((x, y) => Math.abs(y.ht - y.gv) - Math.abs(x.ht - x.gv))
-    .map(d => {
-      const tr = document.createElement("tr");
-      if (Math.abs(d.ht - d.gv) > nguong + 1e-9) tr.className = "lech";
-      for (const v of [d.ma, so(d.gv, 2), so(d.ht, 2), so(d.ht - d.gv, 2)]) {
-        const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
-      }
-      return tr;
-    }));
-
-  $("ketqua").hidden = false;
-  vePhanTan(duLieu, nguong);
-  veTanSo(duLieu, 0.25);
-
-  const tin = [];
-  if (duLieu.some(d => /^MAU/i.test(d.ma))) tin.push("Đang hiển thị DỮ LIỆU MẪU giả lập, không phải kết quả thực nghiệm.");
-  if (dongLoi.length) tin.push(`Đã bỏ qua ${dongLoi.length} dòng thiếu hoặc sai điểm (dòng số: ${dongLoi.join(", ")}).`);
-  thongBao(tin.join(" "));
-}
-
-function thongBao(s) { $("thongbao").textContent = s; $("thongbao").hidden = !s; }
-
-function nap(vanBan) {
-  try {
-    const kq = docCSV(vanBan);
-    duLieu = kq.du; dongLoi = kq.loi;
-    hienThi();
-  } catch (e) {
-    duLieu = null; $("ketqua").hidden = true; thongBao(e.message);
-  }
-}
-
-$("nguong").addEventListener("change", hienThi);
-$("buoc").addEventListener("change", hienThi);
-$("tep").addEventListener("change", async e => { const f = e.target.files[0]; if (f) nap(await f.text()); });
-
-// Tự nạp ketqua.csv nằm cùng thư mục (hoạt động khi đã đưa lên GitHub Pages)
-fetch("ketqua.csv", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error(); return r.text(); })
-  .then(t => { if (!duLieu) nap(t); })
-  .catch(() => { if (!duLieu) thongBao("Chưa tự nạp được ketqua.csv (bình thường nếu mở trực tiếp từ máy). Hãy chọn tệp CSV ở khung bên dưới."); });
+// ---------- 4b. Thời gian ----------
+(function () {
+  const rows = [["Nắn thẳng và cắt ô", 2.27], ["Phân loại bằng H-CNN", 0.15], ["Phân loại bằng A2", 0.026], ["Nắn thẳng C1", 0.15]];
+  const mx = 2.27;
+  document.getElementById("timebars").innerHTML = rows.map(([t, v]) =>
+    `<div class="hbar" style="grid-template-columns:150px 1fr 64px"><span>${t}</span><div class="track"><div class="fill" style="width:${Math.max(1.2, v / mx * 100)}%;background:var(--blue)"></div></div><span class="val">${String(v).replace(".", ",")} s</span></div>`
+  ).join("");
+})();
 </script>
 </body>
 </html>
